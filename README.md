@@ -39,3 +39,20 @@ unset SENHA_PORTAL
 ```
 
 O domínio HTTPS aparece no painel do serviço. Abra a raiz do domínio para consultar processos e acrescente `/admin` para entrar no painel do advogado. Antes de compartilhar o endereço, faça uma consulta de ponta a ponta com um processo fictício.
+
+### Publicação gratuita no Cloudflare Workers
+
+O Worker usa D1 para guardar processos, movimentações e sessões. O repositório inclui a configuração de deploy e a migração inicial. A instância exige dois secrets do Worker, disponíveis em **Settings → Variables and Secrets**.
+
+- `ADMIN_PASSWORD` é a senha administrativa. Use uma senha exclusiva de pelo menos 16 caracteres. Trocar esse secret invalida as sessões administrativas anteriores.
+- `PASSWORD_PEPPER` é uma chave aleatória de uso interno para proteger os verificadores das senhas dos processos. Guarde uma cópia protegida da chave. Sua troca invalida as senhas de consulta cadastradas com a chave anterior.
+
+#### Executar localmente com Workers e D1
+
+Com Node.js 24 e npm, use `npm ci` e `npm run db:local`. Crie um arquivo `.dev.vars` com valores fictícios para os dois secrets e execute `npm run dev`.
+
+#### Implantar uma nova instância
+
+Entre na conta com `npx wrangler login --device`. Crie o banco no plano gratuito com `npx wrangler d1 create portal-processual` e coloque o ID retornado no campo `database_id` do arquivo `wrangler.jsonc`. Execute `npm run deploy` para aplicar as migrações e publicar o Worker. Depois de configurar os dois secrets, o endereço `workers.dev` exibido no painel leva ao portal, e `/admin` abre o painel administrativo.
+
+Ative a integração com o mesmo repositório GitHub em **Settings → Builds** se quiser deploys automáticos. Use `npm run deploy` como comando de deploy.

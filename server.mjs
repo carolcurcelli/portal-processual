@@ -7,7 +7,7 @@ import * as view from './views.mjs';
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 3000);
 const secure = process.env.SECURE_COOKIES === '1';
-const css = readFileSync(new URL('./style.css', import.meta.url));
+const css = readFileSync(new URL('./public/style.css', import.meta.url));
 const sessions = new Map();
 const attempts = new Map();
 const dummyPassword = await hash(randomBytes(32).toString('hex'));

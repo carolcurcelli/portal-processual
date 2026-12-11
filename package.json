@@ -2,6 +2,17 @@
   "name": "portal-processual",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.mjs", "admin": "node admin.mjs" },
-  "engines": { "node": ">=24" }
+  "scripts": {
+    "start": "node server.mjs",
+    "admin": "node admin.mjs",
+    "dev": "wrangler dev",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
 }
