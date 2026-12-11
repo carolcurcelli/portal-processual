@@ -55,6 +55,14 @@ async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
   const post = request.method === 'POST';
+  const secure = url.protocol === 'https:';
+  if (!secure && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
+    if (request.method !== 'GET') return errorPage('Acesse o portal por HTTPS', 403);
+    url.protocol = 'https:';
+    headers.set('Location', url.href);
+    return new Response(null, { status: 308, headers });
+  }
+  if (secure) headers.set('Strict-Transport-Security', 'max-age=31536000');
   if (!post && request.method !== 'GET') return errorPage('Método indisponível', 405);
   const query = (sql, ...values) => values.length ? env.DB.prepare(sql).bind(...values) : env.DB.prepare(sql);
   if (!post && path === '/healthz') {
@@ -62,7 +70,6 @@ async function handle(request, env) {
     return new Response('OK', { headers });
   }
 
-  const secure = url.protocol === 'https:';
   const cookieName = secure ? '__Host-portal' : 'portal';
   const cookie = request.headers.get('cookie')?.split(';').map(value => value.trim())
     .find(value => value.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
