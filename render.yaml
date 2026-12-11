@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: portal-processual
+    runtime: node
+    plan: starter
+    buildCommand: node --check server.mjs
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    disk:
+      name: portal-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.3"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: SECURE_COOKIES
+        value: "1"
+      - key: PORTAL_DB
+        value: /var/data/portal.sqlite
